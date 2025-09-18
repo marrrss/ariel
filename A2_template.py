@@ -33,8 +33,6 @@ def controller(model, data, to_track, W1, W2, W3):
     
     # z-score standardization
     
-        
-    
     # Run the input
     # s through the layers of the network
     layer1 = tanh(np.dot(inputs, W1))
