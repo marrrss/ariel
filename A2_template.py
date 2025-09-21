@@ -25,6 +25,7 @@ from deap import base, creator, tools
 import torch
 import torch.nn as nn
 import multiprocessing as mp
+import time
 
 class NeuralNet(nn.Module):
     """
@@ -185,7 +186,7 @@ def evaluateInd(individual, NN):
     
     # Start simulation
     mujoco.set_mjcb_control(lambda m, d: controller(m, d, to_track, NN, history))
-    simulation_time = 20
+    simulation_time = 10
     goal = np.array([0, -1])
     while data.time < simulation_time:
         mujoco.mj_step(model, data, nstep= 100)
@@ -272,17 +273,19 @@ def main():
     # Population, individual, and elite size
     global IND_SIZE
     IND_SIZE = size_network_weights(NN) # Don't change!
-    E = 1
+    E = 0
     POP_SIZE = 100
-    NGEN = 200
+    NGEN = 50
     
     # Probability of crossover and mutation occuring on an individual
-    CXPB = 0.8                              
-    MUTPB = 1           
+    CXPB = 0.7                              
+    MUTPB = 0.1
+
+    sim_start = time.time()
 
     # Setup DEAP toolbox
-    creator.create("FitnessMin", base.Fitness, weights=(-1.0, ))
-    creator.create("Individual", list, fitness=creator.FitnessMin)
+    creator.create("FitnessMax", base.Fitness, weights=(1.0, ))
+    creator.create("Individual", list, fitness=creator.FitnessMax)
     toolbox = base.Toolbox()
     
     # Set population intitialization 
@@ -337,7 +340,7 @@ def main():
         for ind, fit in zip(invalid_ind, fitnesses):
             ind.fitness.values = fit
         # New generation using age-based selection and elitism
-        pop[:] = toolbox.select_survivors(offspring) #+ tools.selBest(pop, k = E)
+        pop[:] = toolbox.select_survivors(offspring) + tools.selBest(pop, k = E)
         # Collect statistics
         fit_arr = np.array([ind.fitness.values[0] for ind in pop], dtype=float)
         avg = np.mean(fit_arr)
@@ -351,6 +354,9 @@ def main():
         best_fits.append(tools.selBest(pop, k=1)[0].fitness.values)
         averages.append(avg)
         stds.append(std)
+
+    sim_end = time.time()
+    print(f"Simulation time: {sim_end - sim_start:.2f} seconds")
 
     # Plot A2 plot
     best_fits = [ind.fitness.values for ind in best_individuals]
