@@ -215,7 +215,7 @@ Temporary Items
 # Web P
 *.webp
 # Portable Network Graphics
-*.png
+#*.png
 # Animated Portable Network Graphics
 *.apng
 # Multiple-image Network Graphics
